@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Тамагочи Милли</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(30, 0, 50, 0.9), rgba(80, 0, 120, 0.85));
+            border-radius: 20px;
+            border: 3px solid #ff66ff;
+            box-shadow: 0 0 30px rgba(255, 102, 255, 0.5),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            width: 280px;
+            margin: 10px;
+        }
+
+        .container.active {
+            display: flex;
+        }
+
+        .title {
+            color: #ff99ff;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px #ff66ff;
+        }
+
+        .player-name {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-shadow: 0 0 15px #fff;
+        }
+
+        .mood-bar-container {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #ff66ff;
+            position: relative;
+        }
+
+        .mood-bar {
+            height: 100%;
+            border-radius: 13px;
+            transition: width 0.5s ease, background 0.5s ease;
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .mood-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 0 0 5px black, 0 0 10px black;
+        }
+
+        .mood-emoji {
+            font-size: 40px;
+            margin-top: 10px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        .status {
+            color: #ffcc00;
+            font-size: 12px;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Победа */
+        .container.win {
+            border-color: #00ff00;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.8);
+            animation: pulse-win 0.5s infinite alternate;
+        }
+
+        /* Проигрыш */
+        .container.lose {
+            border-color: #ff0000;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.8);
+            animation: pulse-lose 0.5s infinite alternate;
+        }
+
+        @keyframes pulse-win {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes pulse-lose {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="game">
+        <div class="title">🎮 ТАМАГОЧИ</div>
+        <div class="status" id="status">ИГРАЕТ</div>
+        <div class="player-name" id="playerName">Игрок</div>
+
+        <div class="mood-bar-container">
+            <div class="mood-bar" id="moodBar"></div>
+            <div class="mood-value" id="moodValue">50%</div>
+        </div>
+
+        <div class="mood-emoji" id="moodEmoji">😊</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game');
+        const playerName = document.getElementById('playerName');
+        const moodBar = document.getElementById('moodBar');
+        const moodValue = document.getElementById('moodValue');
+        const moodEmoji = document.getElementById('moodEmoji');
+        const status = document.getElementById('status');
+
+        function getMoodColor(mood) {
+            if (mood >= 80) return '#00ff00';  // Зелёный
+            if (mood >= 60) return '#99ff00';  // Салатовый
+            if (mood >= 40) return '#ffff00';  // Жёлтый
+            if (mood >= 20) return '#ff9900';  // Оранжевый
+            return '#ff0000';  // Красный
+        }
+
+        function getMoodEmoji(mood, win, lose) {
+            if (win) return '🎉';
+            if (lose) return '💔';
+            if (mood >= 80) return '😍';
+            if (mood >= 60) return '😊';
+            if (mood >= 40) return '😐';
+            if (mood >= 20) return '😟';
+            return '😢';
+        }
+
+        let hideTimeout = null;
+
+        function updateUI(state) {
+            if (!state.active && !state.win && !state.lose) {
+                container.classList.remove('active', 'win', 'lose');
+                return;
+            }
+
+            container.classList.add('active');
+            container.classList.toggle('win', state.win);
+            container.classList.toggle('lose', state.lose);
+
+            playerName.textContent = state.player || 'Игрок';
+            const moodInt = Math.round(state.mood);
+            moodBar.style.width = moodInt + '%';
+            moodBar.style.background = getMoodColor(moodInt);
+            moodValue.textContent = moodInt + '%';
+            moodEmoji.textContent = getMoodEmoji(moodInt, state.win, state.lose);
+
+            if (state.win) {
+                status.textContent = '🏆 ПОБЕДА!';
+                status.style.color = '#00ff00';
+                // Скрыть через 10 секунд
+                if (!hideTimeout) {
+                    hideTimeout = setTimeout(() => {
+                        container.classList.remove('active', 'win', 'lose');
+                    }, 10000);
+                }
+            } else if (state.lose) {
+                status.textContent = '💀 ПРОИГРЫШ';
+                status.style.color = '#ff0000';
+                // Скрыть через 10 секунд
+                if (!hideTimeout) {
+                    hideTimeout = setTimeout(() => {
+                        container.classList.remove('active', 'win', 'lose');
+                    }, 10000);
+                }
+            } else {
+                status.textContent = 'ИГРАЕТ';
+                status.style.color = '#ffcc00';
+                // Сбрасываем таймер если игра снова активна
+                if (hideTimeout) {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = null;
+                }
+            }
+        }
+
+        let lastStateJson = '';
+
+        // Обновление каждую секунду
+        async function fetchState() {
+            try {
+                const response = await fetch('http://localhost:8080/tamagotchi_state.json?' + Date.now());
+                const stateJson = await response.text();
+
+                // Обновляем только если данные изменились
+                if (stateJson !== lastStateJson) {
+                    lastStateJson = stateJson;
+                    const state = JSON.parse(stateJson);
+                    updateUI(state);
+                }
+            } catch (e) {
+                // Файл не существует — скрываем виджет
+                if (lastStateJson !== '') {
+                    lastStateJson = '';
+                    container.classList.remove('active');
+                }
+            }
+        }
+
+        setInterval(fetchState, 1000);
+        fetchState();
+    </script>
+</body>
+
+</html>

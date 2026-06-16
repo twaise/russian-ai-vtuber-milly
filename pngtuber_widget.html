@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>PNGTuber Widget</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #avatar {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .error {
+            color: red;
+            font-family: Arial;
+            font-size: 16px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <img id="avatar" src="" alt="">
+    <div id="error" class="error" style="display:none;"></div>
+
+    <script>
+        // ================= НАСТРОЙКИ =================
+        // Полные пути к картинкам (измени на свои!)
+        const CLOSED_IMG = 'avatar_closed.png';
+        const OPEN_IMG = 'avatar_open.png';
+        const PTT_STATE_URL = 'ptt_state.json';
+        const UPDATE_INTERVAL = 100;
+        // =============================================
+
+        const avatar = document.getElementById('avatar');
+        const errorDiv = document.getElementById('error');
+
+        let lastSpeaking = null;
+        let imagesLoaded = false;
+
+        // Предзагрузка
+        const imgClosed = new Image();
+        const imgOpen = new Image();
+
+        let closedLoaded = false;
+        let openLoaded = false;
+
+        imgClosed.onload = () => {
+            closedLoaded = true;
+            console.log('✅ Closed загружен');
+            if (!imagesLoaded) {
+                avatar.src = CLOSED_IMG;
+                imagesLoaded = true;
+            }
+        };
+
+        imgOpen.onload = () => {
+            openLoaded = true;
+            console.log('✅ Open загружен');
+        };
+
+        imgClosed.onerror = () => {
+            errorDiv.textContent = '❌ avatar_closed.png не найден!';
+            errorDiv.style.display = 'block';
+            console.error('❌ avatar_closed.png НЕ НАЙДЕН!');
+        };
+
+        imgOpen.onerror = () => {
+            errorDiv.textContent = '❌ avatar_open.png не найден!';
+            errorDiv.style.display = 'block';
+            console.error('❌ avatar_open.png НЕ НАЙДЕН!');
+        };
+
+        // Загружаем картинки
+        imgClosed.src = CLOSED_IMG;
+        imgOpen.src = OPEN_IMG;
+
+        async function checkPTT() {
+            try {
+                const response = await fetch(PTT_STATE_URL + '?t=' + Date.now());
+                const data = await response.json();
+
+                if (data.speaking !== lastSpeaking && closedLoaded && openLoaded) {
+                    lastSpeaking = data.speaking;
+                    avatar.src = data.speaking ? OPEN_IMG : CLOSED_IMG;
+                    console.log(data.speaking ? '🔴 ГОВОРЮ' : '⚪ Молчу');
+                }
+
+            } catch (error) {
+                // Ждём сервер
+            }
+        }
+
+        setInterval(checkPTT, UPDATE_INTERVAL);
+
+        // Начальная загрузка
+        setTimeout(() => {
+            if (!closedLoaded && !openLoaded) {
+                errorDiv.textContent = '⏳ Ожидание загрузки картинок...';
+                errorDiv.style.display = 'block';
+            }
+        }, 2000);
+
+        console.log('🎤 PNGTuber загружен!');
+    </script>
+</body>
+
+</html>

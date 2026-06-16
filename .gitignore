@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+venv_tts/
+venv_vl/
+
+# IDE and System Files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Credentials and Tokens
+.env
+vtube_token.txt
+prompt_private.py
+
+# LLM Model Weights and LoRA adapters
+*.gguf
+milly_Q4_K_M.gguf
+milly_f16.gguf
+gemma_milly_fp16/
+milly_gguf/
+milly_gguf_v2/
+milly_lora_gptq/
+Applio/
+ffmpeg/
+llama.cpp/
+
+# Databases, Logs and Datasets
+logs/
+*.jsonl
+*.log
+fastembed_cache/
+memory_db/
+memory_data/
+reference_audio/
+name_audio_cache/
+
+# Local Stream State & Outputs (OBS)
+obs_subtitle.txt
+obs_song_title.txt
+stt_output.txt
+audio_temp/
+thoughts_audio/
+tts_output/
+*.wav
+*.mp3
+
+# Twitch Chat & Donation State
+tamagotchi_state.json
+ptt_state.json
+dnd_pending.json
+dnd_roles.json
+donate_progress.json
+priority_events.json
+known_viewers.json
+nicknames.json
+creator_speech.json
+dnd_pending.json
+dnd_roles.json
+priority_events.json
+ptt_state.json
+tamagotchi_state.json
+_archive/
+Songs/

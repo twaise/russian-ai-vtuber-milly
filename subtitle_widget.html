@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Milly Subtitles</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: transparent;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 800px;
+      height: 120px;
+      overflow: hidden;
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+    }
+
+    #subtitle-container {
+      position: relative;
+      width: 100%;
+      text-align: center;
+      padding: 10px 20px;
+    }
+
+    #subtitle-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow:
+        0 0 6px rgba(0, 0, 0, 0.9),
+        0 0 12px rgba(0, 0, 0, 0.7),
+        2px 2px 4px rgba(0, 0, 0, 0.8),
+        -1px -1px 3px rgba(0, 0, 0, 0.6);
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+      /* плавное появление/исчезновение */
+      transition: opacity 0.2s ease;
+      opacity: 0;
+      /* Фон-подложка */
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      padding: 8px 18px;
+      display: inline-block;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #subtitle-text.visible {
+      opacity: 1;
+    }
+
+    /* Анимация нового слова */
+    .word-pop {
+      display: inline-block;
+      animation: wordPop 0.15s ease-out;
+    }
+
+    @keyframes wordPop {
+      0% {
+        transform: scale(1.15);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="subtitle-container">
+    <span id="subtitle-text"></span>
+  </div>
+
+  <script>
+    const subtitleEl = document.getElementById('subtitle-text');
+    const POLL_INTERVAL = 80; // мс — частота чтения файла
+    let lastText = '';
+    let hideTimeout = null;
+
+    async function fetchSubtitles() {
+      try {
+        const resp = await fetch('/obs_subtitle.txt?t=' + Date.now(), {
+          cache: 'no-store'
+        });
+        if (!resp.ok) return;
+        const text = (await resp.text()).trim();
+
+        if (text !== lastText) {
+          lastText = text;
+
+          if (text === '') {
+            // Плавно скрываем
+            subtitleEl.classList.remove('visible');
+            return;
+          }
+
+          // Показываем текст
+          clearTimeout(hideTimeout);
+
+          // Определяем какое слово новое (последнее)
+          const words = text.split(/\s+/);
+          const html = words.map((w, i) => {
+            if (i === words.length - 1) {
+              return `<span class="word-pop">${w}</span>`;
+            }
+            return w;
+          }).join(' ');
+
+          subtitleEl.innerHTML = html;
+          subtitleEl.classList.add('visible');
+        }
+      } catch (e) {
+        // Файл не найден — очищаем
+      }
+    }
+
+    // Читаем файл каждые POLL_INTERVAL мс
+    setInterval(fetchSubtitles, POLL_INTERVAL);
+  </script>
+</body>
+
+</html>
